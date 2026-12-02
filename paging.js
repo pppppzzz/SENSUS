@@ -4,14 +4,11 @@
   root.classList.add('paged-scroll');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const mobile=matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
-  const nativeScroll=()=>{
-    if(!mobile.matches)return false;
-    if(document.body.classList.contains('product-detail-open'))return true;
-    const company=document.getElementById('company');
-    const rect=company.getBoundingClientRect();
-    return rect.top<=1&&rect.bottom>1;
-  };
+  const nativeScroll=()=>mobile.matches&&document.body.classList.contains('product-detail-open');
   let frame=0,moving=false,run=0,lastWheel=0,wheelTotal=0,wheelUsed=false,touch=null;
+  let lastCompanyWheel=-Infinity,companyWheelCanFlip=false;
+  const companyScroller=target=>mobile.matches?target.closest('.company-stage'):null;
+  const canScrollCompany=(el,delta)=>delta<0?el.scrollTop>1:el.scrollHeight-el.clientHeight-el.scrollTop>1;
   const maxScroll=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
   function stops(){
     const detail=document.querySelector('#product-detail');
@@ -31,11 +28,7 @@
         points.push(top+overflow);
       }
     };
-    for(const section of sections){
-      if(section.id==='company'&&innerWidth<=760){
-        section.querySelectorAll('.company-layout > *').forEach(add);
-      }else add(section);
-    }
+    sections.forEach(add);
     const limit=maxScroll();
     points.push(limit);
     return points.map(y=>Math.max(0,Math.min(limit,Math.round(y)))).sort((a,b)=>a-b).filter((y,i,all)=>i===0||y-all[i-1]>8);
@@ -76,6 +69,15 @@
     if(nativeScroll()||event.defaultPrevented||event.ctrlKey||event.metaKey||inDialog()||document.fullscreenElement)return;
     if(Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
     if(canScrollFeed(event.target,event.deltaY))return;
+    const company=companyScroller(event.target);
+    if(company){
+      const now=performance.now();
+      if(now-lastCompanyWheel>200)companyWheelCanFlip=!canScrollCompany(company,event.deltaY);
+      lastCompanyWheel=now;
+      if(canScrollCompany(company,event.deltaY))return;
+      if(!companyWheelCanFlip){event.preventDefault();return;}
+      companyWheelCanFlip=false;
+    }
     event.preventDefault();
     const now=performance.now();
     if(now-lastWheel>200){wheelUsed=false;wheelTotal=0;}
@@ -88,19 +90,24 @@
   }
   function onTouchStart(event){
     if(nativeScroll()||event.touches.length!==1||inDialog()||document.fullscreenElement){touch=null;return;}
-    const p=event.touches[0];touch={x:p.clientX,y:p.clientY};
+    const p=event.touches[0],company=companyScroller(event.target);
+    touch={x:p.clientX,y:p.clientY,company,atTop:company?company.scrollTop<=1:false,atBottom:company?!canScrollCompany(company,1):false};
   }
   function onTouchMove(event){
     if(nativeScroll()){touch=null;return;}
     if(!touch||event.touches.length!==1)return;
     const p=event.touches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;
+    if(touch.company&&!(dy>0&&touch.atTop||dy<0&&touch.atBottom))return;
     if(Math.abs(dy)>4&&canScrollFeed(event.target,-dy)){touch=null;return;}
     if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx))event.preventDefault();
   }
   function onTouchEnd(event){
     if(nativeScroll()){touch=null;return;}
     if(!touch)return;
-    const p=event.changedTouches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;touch=null;
+    const p=event.changedTouches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;
+    const canFlip=!touch.company||(dy>0?touch.atTop:touch.atBottom);touch=null;
+    // Reaching the Company edge during a swipe only finishes that reading gesture.
+    if(!canFlip)return;
     if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)){event.preventDefault();step(dy<0?1:-1);}
   }
   const onTouchCancel=()=>{touch=null;};
@@ -140,11 +147,6 @@
   window.SensusPaging={goTo,reset,isMoving:()=>moving,isHoldingGesture:()=>moving||wheelUsed&&performance.now()-lastWheel<200,stops};
   window.addEventListener('hashchange',()=>{reset();syncScrollMode();});
   window.addEventListener('resize',()=>{reset();syncScrollMode();});
-  let modeFrame=0;
-  window.addEventListener('scroll',()=>{
-    if(moving||modeFrame)return;
-    modeFrame=requestAnimationFrame(()=>{modeFrame=0;if(!moving)syncScrollMode();});
-  },{passive:true});
   window.addEventListener('sensus:pagechange',syncScrollMode);
   mobile.addEventListener('change',syncScrollMode);
   syncScrollMode();

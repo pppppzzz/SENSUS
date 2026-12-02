@@ -44,8 +44,10 @@ html.native-mobile-scroll,
 }
 
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
-  .paged-scroll .company-stage { min-height: 0; clip-path: none; padding: calc(116px + env(safe-area-inset-top)) 7% 64px; }
-  .paged-scroll .company-layout { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 0; gap: 40px; }
+  .paged-scroll .company-stage { height: 100svh; min-height: 0; clip-path: none; padding: calc(116px + env(safe-area-inset-top)) 7% 64px; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .paged-scroll .company-stage::-webkit-scrollbar { display: none; }
+  .paged-scroll .company-layout { display: flex; flex-direction: column; align-items: stretch; height: auto; min-height: 0; padding: 0; gap: 40px; }
+  .paged-scroll .company-layout > * { flex-shrink: 0; }
   .paged-scroll .story-copy, .paged-scroll .about-copy { display: block; min-height: 0; padding: 0; transform: none; }
   .paged-scroll .story-photo { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: .77; padding: 0; align-self: center; transform: none; opacity: 1; }
   .paged-scroll .story-photo img { height: 100%; max-height: none; object-fit: cover; }
