@@ -38,6 +38,11 @@
       });
     });
   }
+  const cutoutVisibility=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting){upgradeCutouts(entry.target);cutoutVisibility.unobserve(entry.target);}
+    }
+  },{rootMargin:'600px 0px'});
   const list=items=>`<dl class="detail-list">${items.map(([title,text])=>`<div><dt>${tr(title)}</dt>${text?`<dd>${tr(text)}</dd>`:''}</div>`).join('')}</dl>`;
   const detail=document.createElement('main');detail.id='product-detail';detail.hidden=true;document.body.insertBefore(detail,$('#brand-transition'));
   function panelMarkup(p,i){
@@ -53,7 +58,7 @@
       <div class="product-accordion" role="group" aria-label="${tr('Sensus products')}">${products.map(panelMarkup).join('')}</div>
       <div class="products-bottom"><p>${t.swipe}</p><div class="product-selectors" role="group" aria-label="${tr('Select product')}">${products.map((p,i)=>`<button data-select-product="${i}" aria-pressed="${active===i}" aria-label="${p.name}">${p.name}</button>`).join('')}</div><span>SENSUS</span></div>`;
     const accordion=$('.product-accordion');
-    upgradeCutouts(accordion);
+    cutoutVisibility.disconnect();cutoutVisibility.observe(accordion);
     accordion.addEventListener('pointerenter',()=>{hovered=true;});
     accordion.addEventListener('pointerleave',()=>{hovered=false;});
     accordion.querySelectorAll('.product-panel').forEach((panel,i)=>{
@@ -103,7 +108,7 @@
     detail.style.setProperty('--product-accent',p.accent);
     detail.innerHTML=`<section class="detail-hero" aria-labelledby="detail-product-name"><div class="detail-hero-heading"><a href="#products" class="text-link detail-back">${t.back}</a><h1 id="detail-product-name">${p.name}</h1><h2>${tr(p.title)}</h2><p class="detail-intro">${tr(p.description)}</p></div><div class="detail-hero-object">${image(p.cutout,p.name,'',true)}</div><dl class="detail-specs">${p.specs.map(([value,label])=>`<div><dt>${tr(value)}</dt><dd>${tr(label)}</dd></div>`).join('')}</dl></section>
       ${p.sections.map(renderSection).join('')}
-      <section class="detail-film" data-product-film="${p.id}"><div class="detail-section-heading"><p class="detail-label">${p.name}</p><h2>${t.film}</h2></div>${p.film?`<video controls playsinline preload="metadata" aria-label="${p.name}: ${t.film}"></video>`:`<div class="video-slot" role="img" aria-label="${t.soon}"><span class="film-wordmark">${p.name}</span><p>${t.soon}</p><span class="film-rule" aria-hidden="true"></span></div>`}</section>
+      <section class="detail-film" data-product-film="${p.id}"><div class="detail-section-heading"><p class="detail-label">${p.name}</p><h2>${t.film}</h2></div>${p.film?`<video controls playsinline preload="none" aria-label="${p.name}: ${t.film}"></video>`:`<div class="video-slot" role="img" aria-label="${t.soon}"><span class="film-wordmark">${p.name}</span><p>${t.soon}</p><span class="film-rule" aria-hidden="true"></span></div>`}</section>
       <section class="detail-model" data-model="${p.id}" aria-label="${p.name}">${image(p.model+(p.id==='sona'?'?v=neck-v3':''),p.name)}<div class="detail-model-caption"><span>${p.name}</span></div></section>
       <footer class="detail-footer"><span>SENSUS</span><a href="#products" class="detail-return">${t.back}</a><span>${p.name}</span></footer>`;
     detail.querySelector('.detail-hero-object img').loading='eager';
