@@ -3,6 +3,8 @@
   const root=document.documentElement;
   root.classList.add('paged-scroll');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile=matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
+  const nativeDetailScroll=()=>mobile.matches&&document.body.classList.contains('product-detail-open');
   let frame=0,moving=false,run=0,lastWheel=0,wheelTotal=0,wheelUsed=false,touch=null;
   const maxScroll=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
   function stops(){
@@ -65,7 +67,7 @@
     return feed && (delta<0 ? feed.scrollTop>1 : delta>0 && feed.scrollHeight-feed.clientHeight-feed.scrollTop>1);
   }
   document.addEventListener('wheel',event=>{
-    if(event.defaultPrevented||event.ctrlKey||event.metaKey||inDialog()||document.fullscreenElement)return;
+    if(nativeDetailScroll()||event.defaultPrevented||event.ctrlKey||event.metaKey||inDialog()||document.fullscreenElement)return;
     if(Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
     if(canScrollFeed(event.target,event.deltaY))return;
     event.preventDefault();
@@ -79,23 +81,25 @@
     if(Math.abs(wheelTotal)>=32){const direction=Math.sign(wheelTotal);wheelUsed=true;step(direction);}
   },{passive:false});
   document.addEventListener('touchstart',event=>{
-    if(event.touches.length!==1||inDialog()||document.fullscreenElement){touch=null;return;}
+    if(nativeDetailScroll()||event.touches.length!==1||inDialog()||document.fullscreenElement){touch=null;return;}
     const p=event.touches[0];touch={x:p.clientX,y:p.clientY};
   },{passive:true});
   document.addEventListener('touchmove',event=>{
+    if(nativeDetailScroll()){touch=null;return;}
     if(!touch||event.touches.length!==1)return;
     const p=event.touches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;
     if(Math.abs(dy)>4&&canScrollFeed(event.target,-dy)){touch=null;return;}
     if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx))event.preventDefault();
   },{passive:false});
   document.addEventListener('touchend',event=>{
+    if(nativeDetailScroll()){touch=null;return;}
     if(!touch)return;
     const p=event.changedTouches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;touch=null;
     if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)){event.preventDefault();step(dy<0?1:-1);}
   },{passive:false});
   document.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
   document.addEventListener('keydown',event=>{
-    if(event.defaultPrevented||inDialog()||document.fullscreenElement||event.ctrlKey||event.metaKey||event.altKey)return;
+    if(nativeDetailScroll()||event.defaultPrevented||inDialog()||document.fullscreenElement||event.ctrlKey||event.metaKey||event.altKey)return;
     if(event.target.closest('input,textarea,select,video,[contenteditable="true"]'))return;
     if(event.key===' '&&event.target.closest('button'))return;
     if(['ArrowUp','PageUp','Home','ArrowDown','PageDown','End',' '].includes(event.key)&&canScrollFeed(event.target,['ArrowUp','PageUp','Home'].includes(event.key)||event.shiftKey?-1:1))return;
