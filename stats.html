@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" data-sensus-stats>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>访问统计 — SENSUS</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#101112;color:#f6f6f4;font-family:Arial,"Microsoft YaHei",sans-serif;line-height:1.6}main{width:min(720px,100%);margin:0 auto;padding:64px 24px}.brand{letter-spacing:.3em;color:#aebbc5;font-size:14px}h1{font-size:32px;font-weight:400;margin:32px 0 8px}.intro,.note,#stats-status{color:#a6aaae;font-size:14px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:32px 0}.card{padding:24px;background:#1b1d1f;border:1px solid #303438;border-radius:16px}.card dt{font-size:14px;color:#b7bcc1}.card dd{margin:12px 0 0;font-size:clamp(32px,8vw,52px);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.actions{display:flex;align-items:center;gap:24px;margin:24px 0}button{background:#dce5eb;color:#101112;border:0;border-radius:30px;padding:12px 24px;font:inherit;min-height:44px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}a{color:#c5d6e2;text-underline-offset:4px}.note{border-top:1px solid #303438;padding-top:24px;margin-top:32px}.note p{margin:8px 0}@media(max-width:420px){main{padding:40px 20px}.cards{gap:12px}.card{padding:20px 16px}}
+  </style>
+  <script src="analytics.js?v=20261202-1" defer></script>
+</head>
+<body>
+  <main>
+    <div class="brand">SENSUS</div>
+    <h1>网站访问统计</h1>
+    <p class="intro">记录 SENSUS 网站从接入统计后开始的访问情况。</p>
+    <dl class="cards" aria-live="polite">
+      <div class="card"><dt>累计浏览次数</dt><dd id="page-views">—</dd></div>
+      <div class="card"><dt>累计独立访客（估算）</dt><dd id="visitors">—</dd></div>
+    </dl>
+    <p id="stats-status" role="status">正在读取统计…</p>
+    <div class="actions"><button id="refresh-stats" type="button">刷新数据</button><a href="./">打开网站</a></div>
+    <div class="note">
+      <p>每次打开或刷新网站记为一次浏览；网站内部切换板块不会重复计数。查看、刷新本统计页不增加网站浏览量。</p>
+      <p>访客数由浏览器身份等信息估算，可能受广告拦截和网络影响；累计数据包含接入验证时的访问。</p>
+      <p>当前提供累计计数，不包含每日趋势；本统计页及计数可公开查看。</p>
+      <p>计数服务：<a href="https://busuanzi.9420.ltd/" target="_blank" rel="noopener noreferrer">不蒜子</a>。第三方免费服务不保证长期可用和数据完整性。</p>
+    </div>
+  </main>
+</body>
+</html>
