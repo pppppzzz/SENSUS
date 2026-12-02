@@ -7,7 +7,7 @@ let esbuild;
 try {esbuild=require('esbuild');}
 catch {esbuild=require('./.deployment-tools/node_modules/esbuild');}
 
-const jsFiles=['assets.js','products-data.js','product-translations.js','app-screens.js','products.js','promotion.js','app.js','paging.js'];
+const jsFiles=['assets.js','products-data.js','detail-images.js','product-translations.js','app-screens.js','products.js','promotion.js','app.js','paging.js'];
 const cssFiles=['styles.css','products.css','paging.css','promotion.css','responsive.css'];
 const [jsSources,cssSources]=await Promise.all([
   Promise.all(jsFiles.map(file=>readFile(file,'utf8'))),
