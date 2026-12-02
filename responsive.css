@@ -1,4 +1,7 @@
 /* Keep reading content accessible on small screens and around display cutouts. */
+html.native-mobile-scroll,
+.native-mobile-scroll body { overscroll-behavior-y: auto; }
+
 @media (max-width: 760px) {
   .header {
     height: calc(96px + env(safe-area-inset-top));
@@ -38,4 +41,12 @@
 
 @media (max-height: 500px) and (pointer: coarse) {
   .paged-scroll .detail-gallery.app-overview { height: auto; min-height: 100svh; overflow: visible; }
+}
+
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .paged-scroll .company-stage { min-height: 0; clip-path: none; padding: calc(116px + env(safe-area-inset-top)) 7% 64px; }
+  .paged-scroll .company-layout { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 0; gap: 40px; }
+  .paged-scroll .story-copy, .paged-scroll .about-copy { display: block; min-height: 0; padding: 0; transform: none; }
+  .paged-scroll .story-photo { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: .77; padding: 0; align-self: center; transform: none; opacity: 1; }
+  .paged-scroll .story-photo img { height: 100%; max-height: none; object-fit: cover; }
 }

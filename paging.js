@@ -4,7 +4,13 @@
   root.classList.add('paged-scroll');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const mobile=matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
-  const nativeDetailScroll=()=>mobile.matches&&document.body.classList.contains('product-detail-open');
+  const nativeScroll=()=>{
+    if(!mobile.matches)return false;
+    if(document.body.classList.contains('product-detail-open'))return true;
+    const company=document.getElementById('company');
+    const rect=company.getBoundingClientRect();
+    return rect.top<=1&&rect.bottom>1;
+  };
   let frame=0,moving=false,run=0,lastWheel=0,wheelTotal=0,wheelUsed=false,touch=null;
   const maxScroll=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
   function stops(){
@@ -66,8 +72,8 @@
     const feed=target.closest('.promo-feed');
     return feed && (delta<0 ? feed.scrollTop>1 : delta>0 && feed.scrollHeight-feed.clientHeight-feed.scrollTop>1);
   }
-  document.addEventListener('wheel',event=>{
-    if(nativeDetailScroll()||event.defaultPrevented||event.ctrlKey||event.metaKey||inDialog()||document.fullscreenElement)return;
+  function onWheel(event){
+    if(nativeScroll()||event.defaultPrevented||event.ctrlKey||event.metaKey||inDialog()||document.fullscreenElement)return;
     if(Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
     if(canScrollFeed(event.target,event.deltaY))return;
     event.preventDefault();
@@ -79,27 +85,48 @@
     if(Math.sign(delta)!==Math.sign(wheelTotal))wheelTotal=0;
     wheelTotal+=delta;
     if(Math.abs(wheelTotal)>=32){const direction=Math.sign(wheelTotal);wheelUsed=true;step(direction);}
-  },{passive:false});
-  document.addEventListener('touchstart',event=>{
-    if(nativeDetailScroll()||event.touches.length!==1||inDialog()||document.fullscreenElement){touch=null;return;}
+  }
+  function onTouchStart(event){
+    if(nativeScroll()||event.touches.length!==1||inDialog()||document.fullscreenElement){touch=null;return;}
     const p=event.touches[0];touch={x:p.clientX,y:p.clientY};
-  },{passive:true});
-  document.addEventListener('touchmove',event=>{
-    if(nativeDetailScroll()){touch=null;return;}
+  }
+  function onTouchMove(event){
+    if(nativeScroll()){touch=null;return;}
     if(!touch||event.touches.length!==1)return;
     const p=event.touches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;
     if(Math.abs(dy)>4&&canScrollFeed(event.target,-dy)){touch=null;return;}
     if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx))event.preventDefault();
-  },{passive:false});
-  document.addEventListener('touchend',event=>{
-    if(nativeDetailScroll()){touch=null;return;}
+  }
+  function onTouchEnd(event){
+    if(nativeScroll()){touch=null;return;}
     if(!touch)return;
     const p=event.changedTouches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;touch=null;
     if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)){event.preventDefault();step(dy<0?1:-1);}
-  },{passive:false});
-  document.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+  }
+  const onTouchCancel=()=>{touch=null;};
+  const gestureHandlers=[
+    ['wheel',onWheel,{passive:false}],
+    ['touchstart',onTouchStart,{passive:true}],
+    ['touchmove',onTouchMove,{passive:false}],
+    ['touchend',onTouchEnd,{passive:false}],
+    ['touchcancel',onTouchCancel,{passive:true}]
+  ];
+  let gesturesEnabled=false;
+  function syncScrollMode(){
+    const native=nativeScroll();
+    root.classList.toggle('native-mobile-scroll',native);
+    // Let the browser handle momentum without waiting for paging gesture listeners.
+    const enabled=!native;
+    if(enabled===gesturesEnabled)return;
+    gesturesEnabled=enabled;
+    reset();touch=null;
+    for(const [type,handler,options] of gestureHandlers){
+      if(enabled)document.addEventListener(type,handler,options);
+      else document.removeEventListener(type,handler,options);
+    }
+  }
   document.addEventListener('keydown',event=>{
-    if(nativeDetailScroll()||event.defaultPrevented||inDialog()||document.fullscreenElement||event.ctrlKey||event.metaKey||event.altKey)return;
+    if(nativeScroll()||event.defaultPrevented||inDialog()||document.fullscreenElement||event.ctrlKey||event.metaKey||event.altKey)return;
     if(event.target.closest('input,textarea,select,video,[contenteditable="true"]'))return;
     if(event.key===' '&&event.target.closest('button'))return;
     if(['ArrowUp','PageUp','Home','ArrowDown','PageDown','End',' '].includes(event.key)&&canScrollFeed(event.target,['ArrowUp','PageUp','Home'].includes(event.key)||event.shiftKey?-1:1))return;
@@ -111,8 +138,16 @@
     }
   });
   window.SensusPaging={goTo,reset,isMoving:()=>moving,isHoldingGesture:()=>moving||wheelUsed&&performance.now()-lastWheel<200,stops};
-  window.addEventListener('hashchange',reset);
-  window.addEventListener('resize',reset);
+  window.addEventListener('hashchange',()=>{reset();syncScrollMode();});
+  window.addEventListener('resize',()=>{reset();syncScrollMode();});
+  let modeFrame=0;
+  window.addEventListener('scroll',()=>{
+    if(moving||modeFrame)return;
+    modeFrame=requestAnimationFrame(()=>{modeFrame=0;if(!moving)syncScrollMode();});
+  },{passive:true});
+  window.addEventListener('sensus:pagechange',syncScrollMode);
+  mobile.addEventListener('change',syncScrollMode);
+  syncScrollMode();
   const anchor=document.getElementById(location.hash.slice(1));
   if(anchor&&!document.querySelector('#product-detail:not([hidden])'))window.scrollTo({top:anchor.offsetTop,behavior:'instant'});
   window.dispatchEvent(new Event('resize'));
