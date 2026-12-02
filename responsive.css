@@ -1,0 +1,41 @@
+/* Keep reading content accessible on small screens and around display cutouts. */
+@media (max-width: 760px) {
+  .header {
+    height: calc(96px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(5%, env(safe-area-inset-right)) 0 max(5%, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 44px 44px;
+    gap: 0;
+  }
+  .wordmark { display: flex; align-items: center; min-height: 44px; }
+  .language-wrap { grid-column: 2; grid-row: 1; }
+  #language-toggle { min-height: 44px; min-width: 44px; justify-content: flex-end; }
+  .languages { top: 44px; }
+  .languages button { min-height: 44px; }
+  .header nav { grid-column: 1 / -1; grid-row: 2; gap: 0; }
+  .header nav a { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 44px; min-width: 0; font-size: clamp(10px, 3vw, 12px); }
+  .header nav a:after { bottom: 6px; }
+  .replay, .value-tabs button, .product-selectors button { min-height: 44px; }
+  .replay { min-width: 44px; }
+  .hero-bottom { bottom: max(22px, env(safe-area-inset-bottom)); }
+  .paged-scroll .products-scene { height: auto; min-height: 100svh; padding-top: calc(116px + env(safe-area-inset-top)); }
+  .paged-scroll .product-accordion { flex: none; height: clamp(300px, 58svh, 620px); }
+  .products-heading, .detail-hero-heading, .detail-copy { min-width: 0; }
+  .products-heading h2, .detail-intro, .detail-list dd, .detail-specs { overflow-wrap: anywhere; }
+  .paged-scroll .detail-hero { display: flex; flex-direction: column; padding-top: calc(116px + env(safe-area-inset-top)); }
+  .detail-hero-object { width: 100%; }
+  .detail-specs { align-self: stretch; flex-wrap: wrap; gap: 24px; }
+  .paged-scroll .detail-gallery.app-overview { height: auto; min-height: 100svh; overflow: visible; }
+  .paged-scroll .video-slot, .paged-scroll .detail-film video { width: 100%; max-height: none; height: auto; }
+  #promotion { padding-top: calc(116px + env(safe-area-inset-top)); }
+  #promotion-title span:first-child { top: max(106px, calc(96px + env(safe-area-inset-top))); }
+  .reader-bar { padding-top: max(12px, env(safe-area-inset-top)); gap: 12px; }
+  .reader-close, .reader-language, .article-return { min-height: 44px; }
+  .promo-platforms { flex-wrap: wrap; }
+  .promo-article { padding-bottom: max(64px, env(safe-area-inset-bottom)); }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .paged-scroll .detail-gallery.app-overview { height: auto; min-height: 100svh; overflow: visible; }
+}

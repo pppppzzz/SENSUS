@@ -1,0 +1,52 @@
+html.paged-scroll{scroll-behavior:auto;overscroll-behavior:none;scrollbar-width:none}
+html.paged-scroll::-webkit-scrollbar{display:none}
+.paged-scroll body{overscroll-behavior:none}
+.paged-scroll .hero{height:100svh;min-height:0}
+.paged-scroll .company-scene{height:auto}
+.paged-scroll .company-stage{position:relative;height:auto;min-height:100svh}
+.paged-scroll .company-layout{min-height:100svh}
+.paged-scroll .philosophy{padding-top:105px;padding-bottom:65px}
+.paged-scroll .products-scene{height:100svh;min-height:0;padding-top:110px;padding-bottom:30px}
+.paged-scroll .product-accordion{flex:1;height:auto;min-height:0}
+.paged-scroll .products-heading{margin-bottom:25px}
+.paged-scroll .products-bottom{margin-top:20px;flex-shrink:0}
+.paged-scroll .detail-hero{min-height:100svh;padding-top:105px;padding-bottom:35px;row-gap:25px}
+.paged-scroll .detail-back{margin-bottom:30px}
+.paged-scroll .detail-hero h1{font-size:clamp(80px,10vw,170px);margin-bottom:24px}
+.paged-scroll .detail-hero h2{font-size:clamp(27px,2.8vw,46px);margin-bottom:20px}
+.paged-scroll .detail-hero .detail-note{margin-top:20px}
+.paged-scroll .detail-specs{margin-top:0;padding-top:20px}
+.paged-scroll .detail-feature{min-height:100svh;padding-top:105px;padding-bottom:45px}
+.paged-scroll .detail-visual>img{height:min(46svh,500px)}
+.paged-scroll .detail-visual>img.detail-secondary{height:min(20svh,250px)}
+.paged-scroll .detail-gallery,.paged-scroll .detail-film{min-height:100svh;padding-top:100px;padding-bottom:45px}
+.paged-scroll .detail-section-heading{margin-bottom:32px}
+.paged-scroll .detail-figures figure>img{height:clamp(170px,28svh,340px)}
+.paged-scroll .phones .detail-figures figure>img{height:clamp(230px,42svh,470px)}
+.paged-scroll .video-slot,.paged-scroll .detail-film video{max-height:calc(100svh - 250px);width:min(100%,calc((100svh - 250px)*16/9));margin:auto}
+.paged-scroll .detail-model{height:calc(100svh - 120px)}
+.paged-scroll .detail-model>img{height:100%;min-height:0}
+.paged-scroll .detail-footer{height:120px;padding-top:25px;padding-bottom:25px}
+.detail-model[data-model="sona"]>img{object-fit:cover;object-position:50% 54%}
+@media(max-width:760px){
+  .paged-scroll .company-stage{padding:0 7%}
+  .paged-scroll .company-layout{display:block;padding:0;min-height:0}
+  .paged-scroll .story-copy{min-height:100svh;padding:110px 0 55px;display:flex;flex-direction:column;justify-content:center}
+  .paged-scroll .story-photo{height:100svh;aspect-ratio:auto;padding:85px 0 45px;display:grid;align-items:center}
+  .paged-scroll .story-photo img{height:100%;max-height:calc(100svh - 130px);object-fit:contain}
+  .paged-scroll .about-copy{min-height:100svh;padding:110px 0 55px;display:flex;flex-direction:column;justify-content:center}
+  .paged-scroll .philosophy{padding:100px 7% 45px;gap:25px}
+  .paged-scroll .card-stack{height:clamp(220px,calc(100svh - 470px),490px);aspect-ratio:auto}
+  .paged-scroll .detail-hero{padding-top:105px;padding-bottom:40px}
+  .paged-scroll .detail-hero h1{font-size:90px}
+  .paged-scroll .detail-feature{padding-top:100px;padding-bottom:45px;gap:30px}
+  .paged-scroll .detail-visual>img{height:225px}
+  .paged-scroll .detail-visual>img.detail-secondary{height:125px}
+  .paged-scroll .detail-figures figure>img{height:260px}
+  .paged-scroll .phones .detail-figures figure>img{height:250px}
+  .paged-scroll .detail-model{height:calc(100svh - 105px)}
+  .paged-scroll .detail-footer{height:105px}
+  .detail-model[data-model="sona"] .detail-model-caption{left:7%;bottom:7%}
+  .detail-model[data-model="sona"] .detail-model-caption>span{font-size:45px}
+  .detail-model[data-model="sona"] .detail-model-caption p{font-size:13px}
+}

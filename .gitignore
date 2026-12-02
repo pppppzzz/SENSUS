@@ -1,0 +1,10 @@
+.deployment-tools/
+.verification/
+node_modules/
+Thumbs.db
+.DS_Store
+
+# Design source documents and animation references are kept locally.
+*.pptx
+*.pdf
+videos/*参考.mp4

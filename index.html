@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Sensus designs wearable technology around the human senses. Sense more. Intrude less.">
+  <title>Sensus — Sense more. Intrude less.</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="products.css">
+  <link rel="stylesheet" href="paging.css">
+  <link rel="stylesheet" href="promotion.css">
+  <link rel="stylesheet" href="responsive.css">
+  <script src="assets.js" defer></script>
+  <script src="products-data.js" defer></script>
+  <script src="product-translations.js" defer></script>
+  <script src="app-screens.js" defer></script>
+  <script src="products.js" defer></script>
+  <script src="promotion.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="paging.js" defer></script>
+</head>
+<body class="is-intro">
+  <a href="#company" class="skip-link">Skip to content</a>
+  <header class="header">
+    <a class="wordmark" href="#home" aria-label="Sensus home">SENSUS</a>
+    <nav aria-label="Main navigation">
+      <a href="#company" data-i18n="company">Company</a>
+      <a href="#brand" data-i18n="brand">Brand</a>
+      <a href="#products" data-i18n="products">Products</a>
+      <a href="#promotion" data-i18n="promotion">Promotion</a>
+    </nav>
+    <div class="language-wrap">
+      <button id="language-toggle" aria-label="Choose language" aria-expanded="false" aria-controls="languages"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor"/><ellipse cx="10" cy="10" rx="3.5" ry="8" stroke="currentColor"/><path d="M2 10h16M4 5.5h12M4 14.5h12" stroke="currentColor"/></svg><span id="language-label">EN</span></button>
+      <div id="languages" class="languages" hidden aria-label="Languages">
+        <button lang="en" data-lang="en">English</button><button lang="zh-CN" data-lang="zh">简体中文</button><button lang="fr" data-lang="fr">Français</button><button lang="ja" data-lang="ja">日本語</button>
+      </div>
+    </div>
+  </header>
+  <div class="intro" aria-hidden="true"><div class="intro-lockup"><img id="intro-logo" alt=""></div></div>
+  <main id="site-main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <canvas id="particles" aria-hidden="true"></canvas>
+      <h1 id="hero-title"><span data-i18n="sense">SENSE MORE.</span><span data-i18n="intrude">INTRUDE LESS.</span></h1>
+      <div class="hero-bottom"><a class="scroll-link" href="#company"><span class="scroll-line" aria-hidden="true"></span><span data-i18n="discover">Discover Sensus</span></a><p data-i18n="quiet">Technology, quietly human.</p><button class="replay" id="replay" aria-label="Replay opening animation">↻</button></div>
+    </section>
+    <section class="company-scene" id="company" aria-labelledby="story-title">
+      <div class="company-stage">
+        <div class="company-layout">
+          <article class="story-copy">
+            <p class="eyebrow" data-i18n="story">Our Story</p>
+            <h2 id="story-title" data-i18n="body">The body often<br>speaks quietly.</h2>
+            <p data-i18n="story1">Fatigue shows in a blink, strain in a teacher’s hoarse voice after class, and habits in every bite we take.</p>
+            <p data-i18n="story2">Sensus began with small moments like these in the classroom. SONA helps teachers care for their voices. AXIS helps keep exams fair while looking after students. ENAM extends that care to everyday eating and oral health.</p>
+            <p data-i18n="story3">We want technology to recognize people’s needs sooner, without watching them more closely. Education is where we began. We aim to bring this quiet care into more of everyday life.</p>
+          </article>
+          <figure class="story-photo"><img id="story-image" alt="The Sensus team working together, 2026"></figure>
+          <article class="about-copy"><h3 data-i18n="about">About Sensus</h3><p data-i18n="aboutText">Sensus designs wearable technology around the human senses. Our work began in education. Today, our flexible, lightweight products bring together nutrition, vision and vocal health. We design them to fit quietly into daily life, so people can always choose for themselves.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="brand-scene" id="brand" aria-labelledby="brand-title">
+      <div class="brand-stage">
+        <div class="brand-orbit" aria-hidden="true"></div>
+        <img class="book" id="book-image" alt="An open book with Sensus particle details">
+        <h2 id="brand-title"><span data-i18n="thinking">The Thinking</span><span data-i18n="behind">Behind the Brand</span></h2>
+      </div>
+    </section>
+    <section class="philosophy" id="philosophy" aria-labelledby="value-title">
+      <div class="value-copy">
+        <div id="value-text" aria-live="polite"><h2 id="value-title">How We Look</h2><p id="value-description">Minimal, restrained, and quietly futuristic, with the precision of medical design. Our wearables blend into the body.</p></div>
+        <div class="value-tabs" role="group" aria-label="Brand philosophy"><button data-slide="0" aria-pressed="true" data-i18n="look">How We Look</button><button data-slide="1" aria-pressed="false" data-i18n="feel">How We Feel</button><button data-slide="2" aria-pressed="false" data-i18n="act">How We Act</button></div>
+      </div>
+      <div class="card-stack" role="group" aria-label="Brand images">
+        <button class="image-card" data-card="0" aria-label="How We Look. Click for the next brand principle."><img src="imagines/1.jpg" alt="Wearable eyewear design references"></button>
+        <button class="image-card" data-card="1" aria-label="How We Feel. Click for the next brand principle."><img src="imagines/2.png" alt="Oral health wearable design references" loading="lazy"></button>
+        <button class="image-card" data-card="2" aria-label="How We Act. Click for the next brand principle."><img src="imagines/3.png" alt="Vocal health wearable design references" loading="lazy"></button>
+      </div>
+      <span class="image-hint" data-i18n="click">Click the image to explore</span>
+    </section>
+    <section class="products-scene" id="products" aria-label="Sensus products"></section>
+    <section id="promotion" aria-labelledby="promotion-title">
+      <h2 id="promotion-title"><span>Promotion</span> <span>Activities</span></h2>
+      <div class="promo-phone">
+        <div class="phone-status" aria-hidden="true"><span>9:41</span><span>▮▮▮ ▰</span></div>
+        <div class="phone-bar"><span aria-hidden="true">‹</span><strong>SENSUS</strong><span aria-hidden="true">···</span></div>
+        <div class="promo-feed" role="log" tabindex="0" aria-label="Sensus" aria-live="polite"></div>
+        <div class="phone-base" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+  </main>
+  <div id="brand-transition" hidden aria-hidden="true" inert></div>
+  <dialog id="promotion-reader" aria-labelledby="post-title">
+    <div class="reader-bar"><button type="button" class="reader-close" autofocus></button><span>SENSUS</span><select class="reader-language"><option value="en">English</option><option value="zh">简体中文</option><option value="fr">Français</option><option value="ja">日本語</option></select></div>
+    <article class="promo-article"></article>
+  </dialog>
+  <noscript><p class="noscript">Please enable JavaScript to explore the Sensus experience.</p></noscript>
+</body>
+</html>
