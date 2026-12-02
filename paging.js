@@ -36,7 +36,8 @@
   function reset(){run++;cancelAnimationFrame(frame);moving=false;root.dataset.pageMotion='idle';wheelUsed=true;lastWheel=performance.now();wheelTotal=0;}
   function goTo(position){
     reset();
-    const target=Math.max(0,Math.min(maxScroll(),position));
+    let target=Math.max(0,Math.min(maxScroll(),position));
+    const targetSection=mobile.matches?[...document.querySelectorAll('#site-main > section')].find(el=>!el.closest('[hidden]')&&Math.abs(el.getBoundingClientRect().top+scrollY-target)<2):null;
     const from=scrollY,start=performance.now(),id=run;
     const duration=reduced.matches?0:640;
     moving=true;
@@ -44,6 +45,7 @@
     window.dispatchEvent(new CustomEvent('sensus:pagestart',{detail:{top:target}}));
     function tick(now){
       if(id!==run)return;
+      if(targetSection)target=Math.max(0,Math.min(maxScroll(),targetSection.getBoundingClientRect().top+scrollY));
       const progress=duration?Math.min(1,(now-start)/duration):1;
       const ease=progress<.5?4*progress**3:1-(-2*progress+2)**3/2;
       window.scrollTo({top:from+(target-from)*ease,behavior:'instant'});
@@ -146,7 +148,13 @@
   });
   window.SensusPaging={goTo,reset,isMoving:()=>moving,isHoldingGesture:()=>moving||wheelUsed&&performance.now()-lastWheel<200,stops};
   window.addEventListener('hashchange',()=>{reset();syncScrollMode();});
-  window.addEventListener('resize',()=>{reset();syncScrollMode();});
+  let viewportWidth=innerWidth;
+  window.addEventListener('resize',()=>{
+    const widthChanged=innerWidth!==viewportWidth;viewportWidth=innerWidth;
+    // Mobile browser chrome can resize the height during an active page turn.
+    if(!mobile.matches||widthChanged||!moving)reset();
+    syncScrollMode();
+  });
   window.addEventListener('sensus:pagechange',syncScrollMode);
   mobile.addEventListener('change',syncScrollMode);
   syncScrollMode();

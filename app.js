@@ -4,6 +4,7 @@
   const $$ = s => [...document.querySelectorAll(s)];
   const assets = window.SENSUS_ASSETS;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile = window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
   $('#intro-logo').src = assets.logo;
   $('#story-image').src = assets.story;
   $('#book-image').src = assets.book;
@@ -186,6 +187,12 @@
         brandAnimate(titles[1],[{transform:'translate(calc(-50% - 85vw),16vh)'},{transform:bottomSettle}],2100)
       ]);
       brand.dataset.phase='settled';
+      if(mobile.matches){
+        // Keep the mobile opening on this page until the next paging gesture.
+        brandPlaying=false;brand.dataset.state='complete';
+        brandAnimations.forEach(animation=>animation.cancel());brandAnimations=[];
+        return;
+      }
       await brandAnimate(stage,[{opacity:1},{opacity:1}],600,'linear');
       brand.dataset.phase='gathering';
       await Promise.all([
