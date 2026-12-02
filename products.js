@@ -12,13 +12,38 @@
     ja:{products:'製品',collection:'あなたに寄り添うウェアラブル。',intro:'もっと感じる、3つのかたち。',explore:'製品を見る',swipe:'スワイプして探る',back:'製品一覧に戻る',concept:'Sensus / デザインコンセプト',film:'動きで見る',soon:'製品映像は近日公開',model:'身につけるためのデザイン',note:'コンセプトデザイン。寸法と機能は設計案を示しています。'}
   };
   const dimensions={'抠图1.png':[1254,1254],'抠图2.png':[1774,887],'抠图3.png':[1920,819]};
-  const image=(file,alt,cls='',eager=false)=>language!=='en'&&file.startsWith('enam-app-')?window.SensusAppScreen(file,language):`<img class="${cls}" src="imagines/${file}" alt="${tr(alt)}" ${dimensions[file]?`width="${dimensions[file][0]}" height="${dimensions[file][1]}"`:''} loading="${eager?'eager':'lazy'}" decoding="async" draggable="false">`;
+  function image(file,alt,cls='',eager=false){
+    if(language!=='en'&&file.startsWith('enam-app-'))return window.SensusAppScreen(file,language);
+    const cutout=window.SENSUS_PRODUCT_IMAGES?.[file];
+    return `<img class="${cls}" src="${cutout?cutout.preview:'imagines/'+file}" ${cutout?`data-cutout-src="${cutout.src}"`:''} alt="${tr(alt)}" ${dimensions[file]?`width="${dimensions[file][0]}" height="${dimensions[file][1]}"`:''} loading="${cutout||eager?'eager':'lazy'}" decoding="async" draggable="false">`;
+  }
+  const cutoutLoads=new Map();
+  function upgradeCutouts(root){
+    root.querySelectorAll('img[data-cutout-src]').forEach(img=>{
+      const src=img.dataset.cutoutSrc;
+      if(!cutoutLoads.has(src)){
+        cutoutLoads.set(src,new Promise(resolve=>{
+          const full=new Image();let retried=false;
+          full.decoding='async';full.fetchPriority='high';
+          full.onload=()=>resolve(full.currentSrc||full.src);
+          full.onerror=()=>{
+            if(!retried){retried=true;setTimeout(()=>{full.src=src+'?retry=1';},600);}
+            else {cutoutLoads.delete(src);resolve(null);}
+          };
+          full.src=src;
+        }));
+      }
+      cutoutLoads.get(src).then(loaded=>{
+        if(loaded&&img.isConnected){img.src=loaded;img.removeAttribute('data-cutout-src');}
+      });
+    });
+  }
   const list=items=>`<dl class="detail-list">${items.map(([title,text])=>`<div><dt>${tr(title)}</dt>${text?`<dd>${tr(text)}</dd>`:''}</div>`).join('')}</dl>`;
   const detail=document.createElement('main');detail.id='product-detail';detail.hidden=true;document.body.insertBefore(detail,$('#brand-transition'));
   function panelMarkup(p,i){
     return `<a class="product-panel ${i===active?'active':''}" href="#product-${p.id}" data-product="${p.id}" data-index="${i}" draggable="false" style="--product-accent:${p.accent}" aria-label="${p.name}: ${words[language].explore}">
       <div class="product-outline" aria-hidden="true"><span>${p.name}</span><span>${p.name}</span><span>${p.name}</span></div>
-      ${image(p.cutout,p.name,'product-object')}
+      ${image(p.cutout,p.name,'product-object',true)}
       <div class="product-panel-caption"><span>${tr('Product')} ${p.number}</span><h3>${p.name}</h3><p>${tr(p.category)}</p><span class="product-enter">${words[language].explore}</span></div>
     </a>`;
   }
@@ -28,6 +53,7 @@
       <div class="product-accordion" role="group" aria-label="${tr('Sensus products')}">${products.map(panelMarkup).join('')}</div>
       <div class="products-bottom"><p>${t.swipe}</p><div class="product-selectors" role="group" aria-label="${tr('Select product')}">${products.map((p,i)=>`<button data-select-product="${i}" aria-pressed="${active===i}" aria-label="${p.name}">${p.name}</button>`).join('')}</div><span>SENSUS</span></div>`;
     const accordion=$('.product-accordion');
+    upgradeCutouts(accordion);
     accordion.addEventListener('pointerenter',()=>{hovered=true;});
     accordion.addEventListener('pointerleave',()=>{hovered=false;});
     accordion.querySelectorAll('.product-panel').forEach((panel,i)=>{
@@ -49,6 +75,7 @@
     active=i;
     $('#products').querySelectorAll('.product-panel').forEach((el,j)=>{el.classList.toggle('active',i===j);});
     $('#products').querySelectorAll('[data-select-product]').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+    upgradeCutouts($('#products').querySelector('.product-panel.active'));
   }
   function renderSection(section){
     const heading=`${section.label?`<p class="detail-label">${tr(section.label)}</p>`:''}<h2>${tr(section.title)}</h2>${section.intro?`<p class="detail-intro">${tr(section.intro)}</p>`:''}`;
@@ -80,6 +107,7 @@
       <section class="detail-model" data-model="${p.id}" aria-label="${p.name}">${image(p.model+(p.id==='sona'?'?v=neck-v3':''),p.name)}<div class="detail-model-caption"><span>${p.name}</span></div></section>
       <footer class="detail-footer"><span>SENSUS</span><a href="#products" class="detail-return">${t.back}</a><span>${p.name}</span></footer>`;
     detail.querySelector('.detail-hero-object img').loading='eager';
+    upgradeCutouts(detail);
     const film = detail.querySelector('.detail-film video');
     if (film) {
       filmVisibility.observe(film);
