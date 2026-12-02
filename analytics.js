@@ -13,14 +13,15 @@
       if(record){
         try {const identity=localStorage.getItem(identityKey);if(identity)headers.Authorization='Bearer '+identity;} catch {}
       }
-      const response=await fetch(endpoint,{method:record?'POST':'GET',headers,credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,cache:'no-store'});
+      const response=await fetch(endpoint,{method:record?'PUT':'GET',headers,credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,cache:'no-store'});
       if(!response.ok)throw new Error('Statistics unavailable');
-      const result=await response.json();
-      if(!result.success||!Number.isFinite(result.data?.page_pv)||!Number.isFinite(result.data?.page_uv))throw new Error('Invalid statistics');
       if(record){
         const identity=response.headers.get('Set-Bsz-Identity');
         if(identity){try {localStorage.setItem(identityKey,identity);} catch {}}
+        return;
       }
+      const result=await response.json();
+      if(!result.success||!Number.isFinite(result.data?.page_pv)||!Number.isFinite(result.data?.page_uv))throw new Error('Invalid statistics');
       return result.data;
     } finally {clearTimeout(timer);}
   }
